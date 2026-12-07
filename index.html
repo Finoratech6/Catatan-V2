@@ -9,19 +9,16 @@
 :root{
   --bg:#000000;
   --panel:rgba(28,32,40,0.45);
-  --panel-light:rgba(148,163,184,0.12);
   --text:#f8fafc;
   --muted:#94a3b8;
   --line:rgba(255,255,255,0.12);
   --blue:#f5c242;
-  --blue2:#fde047;
   --soft:rgba(245,194,66,0.14);
   --shadow:0 16px 40px rgba(0,0,0,0.65);
 }
 body.light-glass{
   --bg:#080a0f;
   --panel:rgba(200,210,225,0.14);
-  --panel-light:rgba(255,255,255,0.18);
   --text:#ffffff;
   --muted:#cbd5e1;
   --line:rgba(255,255,255,0.2);
@@ -209,7 +206,7 @@ button{cursor:pointer}
   to{opacity:1;transform:translateY(0)}
 }
 
-/* ================= KONTEN UTAMA (GLASSMORPHISM AMOLED) ================= */
+/* ================= KONTEN UTAMA ================= */
 .app{
   position:relative;
   z-index:1;
@@ -346,7 +343,7 @@ select.field option{background:#0f141e;color:#ffffff}
 .modal.show{display:flex}
 .dialog{
   width:min(540px,100%);
-  background:rgba(18,22,30,0.92);
+  background:rgba(18,22,30,0.94);
   border:1px solid rgba(255,255,255,0.16);
   color:var(--text);
   border-radius:19px;
@@ -357,7 +354,7 @@ select.field option{background:#0f141e;color:#ffffff}
 }
 .dialog h3{margin:0 0 15px}
 .formgrid{display:grid;gap:10px}.formgrid label{font-size:12px;color:var(--muted);display:grid;gap:6px}
-.form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-wrap:wrap}
 
 .pin-screen{position:fixed;inset:0;background:radial-gradient(circle at center,#121620 0%,#000000 80%);z-index:50;display:none;align-items:center;justify-content:center;padding:20px;color:white}
 .pin-screen.show{display:flex}
@@ -376,7 +373,6 @@ select.field option{background:#0f141e;color:#ffffff}
 </head>
 <body>
 
-<!-- ================= WATERMARK LOGO GAGAH DI LATAR BELAKANG ================= -->
 <div class="watermark-bg" aria-hidden="true">
   <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
     <defs>
@@ -394,7 +390,6 @@ select.field option{background:#0f141e;color:#ffffff}
   </svg>
 </div>
 
-<!-- ================= LAYAR INTRO PREMIUM ================= -->
 <div id="splash-screen">
   <div id="loader-stage">
     <div class="loader-title">FinoraTech Catatan Pro</div>
@@ -436,7 +431,6 @@ select.field option{background:#0f141e;color:#ffffff}
   </div>
 </div>
 
-<!-- ================= APLIKASI UTAMA (KODE V3 ANDA) ================= -->
 <div class="app" id="mainApp">
 <header class="topbar">
  <div class="brand">
@@ -453,7 +447,8 @@ select.field option{background:#0f141e;color:#ffffff}
   <button class="btn" id="themeBtn">◐ Transparansi</button>
   <button class="btn" id="lockBtn">🔒 Kunci</button>
   <button class="btn" id="exportBtn">⇩ Backup</button>
-  <button class="btn" id="importBtn">⇧ Pulihkan</button><input id="importFile" type="file" accept="application/json" hidden>
+  <button class="btn" id="importBtn">⇧ Pulihkan</button>
+  <input id="importFile" type="file" accept="*/*" hidden>
  </div>
 </header>
 <section class="hero"><h2>Semua ide, lebih teratur.</h2><p>Simpan catatan, atur agenda, dan jangan lewatkan pengingat penting.</p></section>
@@ -489,6 +484,22 @@ select.field option{background:#0f141e;color:#ffffff}
 </div>
 <div class="footer">FinoraTech Catatan Pro V3 · Data tersimpan di browser perangkat ini</div>
 </div>
+
+<div class="modal" id="restoreModal"><div class="dialog">
+ <h3>Pulihkan Data Backup</h3>
+ <div class="formgrid">
+  <p style="font-size:12px;color:var(--muted);margin:0;line-height:1.5">Link cloud tidak bisa ditarik otomatis. Tempelkan langsung isi JSON backup di kotak bawah ini, atau pilih file lokal yang sudah tersimpan di HP.</p>
+  <button class="btn" type="button" id="pickFileBtn">📁 Pilih File Lokal (Opsional)</button>
+  <div id="selectedFileInfo" style="font-size:11px;color:#f5c242"></div>
+  <label>Tempel isi JSON backup di sini
+    <textarea class="field" id="rawJsonInput" rows="6" placeholder='{"notes":[...],"reminders":[...]}'></textarea>
+  </label>
+ </div>
+ <div class="form-actions">
+  <button class="btn" data-close="restoreModal">Batal</button>
+  <button class="btn primary" id="confirmRestoreBtn">Pulihkan Sekarang</button>
+ </div>
+</div></div>
 
 <div class="modal" id="noteModal"><div class="dialog">
  <h3 id="noteModalTitle">Catatan baru</h3>
@@ -536,7 +547,6 @@ select.field option{background:#0f141e;color:#ffffff}
 <script>
 const $=id=>document.getElementById(id);
 
-/* ================= LOGIKA INTRO ANIMASI ================= */
 let introTimer=null;
 function showBrandStage(){
   if($('loader-stage').style.display==='none')return;
@@ -558,7 +568,6 @@ $('loader-stage').onclick=showBrandStage;
 $('enterAppBtn').onclick=()=>$('splash-screen').classList.add('hidden');
 $('introBtn').onclick=startIntro;
 
-/* ================= LOGIKA APLIKASI V3 ================= */
 const KEY='finoratech_catatan_v3_data', PINKEY='finoratech_catatan_v3_pin', THEMEKEY='finoratech_catatan_v3_theme';
 const baseCategories=['Semua','Pribadi','Pekerjaan','Ide','Keuangan','Lainnya','Disematkan'];
 let data=loadData(), activeFilter='Semua', editingId=null, calDate=new Date(), selectedDate=null;
@@ -567,7 +576,7 @@ function loadData(){try{return JSON.parse(localStorage.getItem(KEY))||{notes:[],
 function saveData(){localStorage.setItem(KEY,JSON.stringify(data));renderAll()}
 function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function toast(msg){$('toast').textContent=msg;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2400)}
+function toast(msg){$('toast').textContent=msg;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2600)}
 function dateText(v){return new Date(v).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})}
 
 function getAllCategories(){
@@ -583,12 +592,12 @@ function renderFilters(){
 }
 function renderNotes(){
  const q=$('searchInput').value.toLowerCase();
- let list=data.notes.filter(n=>(activeFilter==='Semua'||(activeFilter==='Disematkan'?n.pinned:n.category===activeFilter))&&(`${n.title} ${n.body}`).toLowerCase().includes(q));
- list.sort((a,b)=>(b.pinned-a.pinned)||b.updated-a.updated);
- $('notesList').innerHTML=list.length?list.map(n=>`<article class="note"><div class="note-top"><div style="min-width:0"><h4>${esc(n.title||'Tanpa judul')}</h4><span class="badge">${esc(n.category)}</span></div><button class="iconbtn" title="Sematkan" data-pin="${n.id}">${n.pinned?'📌':'♧'}</button></div><p>${esc(n.body)}</p><div class="note-foot"><span>${dateText(n.updated)}</span><div class="note-buttons"><button class="iconbtn" data-edit="${n.id}">Edit</button><button class="iconbtn" data-delete="${n.id}">Hapus</button></div></div></article>`).join(''):'<div class="empty">Belum ada catatan di sini.<br>Buat catatan pertamamu atau pulihkan file backup.</div>';
+ let list=data.notes.filter(n=>(activeFilter==='Semua'||(activeFilter==='Disematkan'?n.pinned:n.category===activeFilter))&&(`${n.title||''} ${n.body||''}`).toLowerCase().includes(q));
+ list.sort((a,b)=>(b.pinned-a.pinned)||(b.updated||0)-(a.updated||0));
+ $('notesList').innerHTML=list.length?list.map(n=>`<article class="note"><div class="note-top"><div style="min-width:0"><h4>${esc(n.title||'Tanpa judul')}</h4><span class="badge">${esc(n.category||'Lainnya')}</span></div><button class="iconbtn" title="Sematkan" data-pin="${n.id}">${n.pinned?'📌':'♧'}</button></div><p>${esc(n.body||'')}</p><div class="note-foot"><span>${dateText(n.updated||Date.now())}</span><div class="note-buttons"><button class="iconbtn" data-edit="${n.id}">Edit</button><button class="iconbtn" data-delete="${n.id}">Hapus</button></div></div></article>`).join(''):'<div class="empty">Belum ada catatan di sini.<br>Buat catatan pertamamu atau tempelkan JSON backup.</div>';
  document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editNote(b.dataset.edit));
  document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>deleteNote(b.dataset.delete));
- document.querySelectorAll('[data-pin]').forEach(b=>b.onclick=()=>{let n=data.notes.find(x=>x.id===b.dataset.pin);n.pinned=!n.pinned;saveData()});
+ document.querySelectorAll('[data-pin]').forEach(b=>b.onclick=()=>{let n=data.notes.find(x=>x.id===b.dataset.pin);if(n){n.pinned=!n.pinned;saveData()}});
 }
 function renderStats(){$('totalNotes').textContent=data.notes.length;$('pinnedNotes').textContent=data.notes.filter(n=>n.pinned).length;$('totalReminders').textContent=data.reminders.filter(r=>!r.done).length}
 function openModal(id){$(id).classList.add('show')}function closeModal(id){$(id).classList.remove('show')}
@@ -613,15 +622,15 @@ function editNote(noteId){
   let n=data.notes.find(x=>x.id===noteId);if(!n)return;
   editingId=noteId;
   $('noteModalTitle').textContent='Edit catatan';
-  $('noteTitle').value=n.title;
-  $('noteBody').value=n.body;
+  $('noteTitle').value=n.title||'';
+  $('noteBody').value=n.body||'';
   const standard=['Pribadi','Pekerjaan','Ide','Keuangan'];
   if(standard.includes(n.category)){
     $('noteCategory').value=n.category;
     $('customCatWrap').style.display='none';
   }else{
     $('noteCategory').value='Lainnya';
-    $('customCategoryInput').value=n.category==='Lainnya'?'':n.category;
+    $('customCategoryInput').value=n.category==='Lainnya'?'':(n.category||'');
     $('customCatWrap').style.display='grid';
   }
   openModal('noteModal');
@@ -647,7 +656,6 @@ $('saveNoteBtn').onclick=()=>{
 function deleteNote(noteId){if(!confirm('Hapus catatan ini?'))return;data.notes=data.notes.filter(n=>n.id!==noteId);saveData();toast('Catatan dihapus.')}
 $('searchInput').oninput=renderNotes;
 
-/* Toggle antara Hitam AMOLED Transparan & Abu-abu Muda Transparan */
 $('themeBtn').onclick=()=>{
   document.body.classList.toggle('light-glass');
   const isLight=document.body.classList.contains('light-glass');
@@ -657,8 +665,70 @@ $('themeBtn').onclick=()=>{
 if(localStorage.getItem(THEMEKEY)==='light-glass')document.body.classList.add('light-glass');
 
 $('exportBtn').onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='FinoraTech-Catatan-Pro-backup.json';a.click();URL.revokeObjectURL(a.href);toast('Backup berhasil dibuat.')};
-$('importBtn').onclick=()=>$('importFile').click();
-$('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!Array.isArray(x.notes)||!Array.isArray(x.reminders))throw Error();if(confirm('Pulihkan backup? Data saat ini akan diganti.')){data=x;saveData();toast('Backup berhasil dipulihkan.')}}catch(err){toast('File backup tidak valid.')}e.target.value=''};
+
+$('importBtn').onclick=()=>{
+  $('selectedFileInfo').textContent='';
+  $('rawJsonInput').value='';
+  $('importFile').value='';
+  openModal('restoreModal');
+};
+$('pickFileBtn').onclick=()=>$('importFile').click();
+
+$('importFile').onchange=async e=>{
+  const f=e.target.files[0];
+  if(!f)return;
+  $('selectedFileInfo').textContent=`File terpilih: ${f.name} (${f.size} byte)`;
+  try{
+    $('rawJsonInput').value=await f.text();
+  }catch(err){
+    toast('Gagal membaca isi file.');
+  }
+};
+
+$('confirmRestoreBtn').onclick=()=>{
+  const raw=$('rawJsonInput').value.trim();
+  if(!raw){toast('Tempelkan isi JSON backup terlebih dahulu.');return}
+  if(/^https?:\/\//i.test(raw)){
+    toast('Link cloud tidak bisa ditarik otomatis. Salin isi JSON-nya saja.');
+    return;
+  }
+  try{
+    let parsed=JSON.parse(raw);
+    if(Array.isArray(parsed)){
+      parsed={notes:parsed,reminders:[]};
+    }
+    if(!parsed||!Array.isArray(parsed.notes)){
+      throw new Error('Format tidak sesuai');
+    }
+    if(!Array.isArray(parsed.reminders))parsed.reminders=[];
+    if(confirm(`Pulihkan ${parsed.notes.length} catatan dan ${parsed.reminders.length} pengingat? Data saat ini akan diganti.`)){
+      data={
+        notes:parsed.notes.map(n=>({
+          id:String(n.id||id()),
+          title:n.title||'',
+          body:n.body||n.content||'',
+          category:n.category||'Pribadi',
+          pinned:Boolean(n.pinned),
+          created:n.created||Date.now(),
+          updated:n.updated||Date.now()
+        })),
+        reminders:parsed.reminders.map(r=>({
+          id:String(r.id||id()),
+          title:r.title||'',
+          date:r.date||new Date().toISOString().slice(0,16),
+          detail:r.detail||'',
+          done:Boolean(r.done),
+          notified:Boolean(r.notified)
+        }))
+      };
+      saveData();
+      closeModal('restoreModal');
+      toast('Backup berhasil dipulihkan.');
+    }
+  }catch(err){
+    toast('Format JSON tidak valid.');
+  }
+};
 
 $('setPinBtn').onclick=()=>{$('pinNew').value='';$('pinConfirm').value='';openModal('pinModal')};
 $('lockBtn').onclick=()=>{if(!localStorage.getItem(PINKEY)){toast('Atur PIN terlebih dahulu.');return}lockApp()};
@@ -681,7 +751,7 @@ $('nextMonth').onclick=()=>{calDate.setMonth(calDate.getMonth()+1);renderCalenda
 $('addReminderBtn').onclick=()=>{let d=selectedDate||new Date().toISOString().slice(0,10);$('remTitle').value='';$('remDetail').value='';$('remDate').value=d+'T09:00';openModal('reminderModal')};
 $('saveReminderBtn').onclick=()=>{let title=$('remTitle').value.trim(),date=$('remDate').value;if(!title||!date){toast('Lengkapi judul dan waktu pengingat.');return}data.reminders.push({id:id(),title,date,detail:$('remDetail').value.trim(),done:false,notified:false});closeModal('reminderModal');saveData();toast('Pengingat tersimpan.');if('Notification'in window&&Notification.permission==='default')Notification.requestPermission()};
 function renderReminders(){let list=data.reminders.filter(r=>!selectedDate||r.date.slice(0,10)===selectedDate).sort((a,b)=>a.date.localeCompare(b.date));$('reminderList').innerHTML=list.length?list.map(r=>`<div class="reminder"><strong>${esc(r.title)}</strong><small>${new Date(r.date).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'})}${r.detail?' · '+esc(r.detail):''}</small><div style="display:flex;gap:7px;margin-top:7px"><button class="iconbtn" data-done="${r.id}">${r.done?'↶ Batal':'✓ Selesai'}</button><button class="iconbtn" data-remdel="${r.id}">Hapus</button></div></div>`).join(''):'<div class="empty" style="padding:20px">Tidak ada pengingat.</div>';
- document.querySelectorAll('[data-done]').forEach(b=>b.onclick=()=>{let r=data.reminders.find(x=>x.id===b.dataset.done);r.done=!r.done;saveData()});
+ document.querySelectorAll('[data-done]').forEach(b=>b.onclick=()=>{let r=data.reminders.find(x=>x.id===b.dataset.done);if(r){r.done=!r.done;saveData()}});
  document.querySelectorAll('[data-remdel]').forEach(b=>b.onclick=()=>{data.reminders=data.reminders.filter(x=>x.id!==b.dataset.remdel);saveData()});
 }
 function checkReminders(){let now=Date.now();data.reminders.forEach(r=>{if(!r.done&&!r.notified&&new Date(r.date).getTime()<=now){r.notified=true;toast('Pengingat: '+r.title);if('Notification'in window&&Notification.permission==='granted')new Notification('FinoraTech Catatan Pro',{body:r.title});}});localStorage.setItem(KEY,JSON.stringify(data));}
