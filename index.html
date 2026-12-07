@@ -1,35 +1,77 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Finora Catatan</title>
+  <title>FINORA CATATAN — Workspace & Smart Notes</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-dark: #07090e;
-      --bg-radial: #131824;
+      --bg-obsidian: #000000;
       --gold-accent: #f5c242;
-      --silver-light: #e2e8f0;
-      --silver-muted: #64748b;
-      --card-bg: rgba(255, 255, 255, 0.03);
-      --border-subtle: rgba(255, 255, 255, 0.12);
+      --silver-bright: #f1f5f9;
+      --silver-muted: #94a3b8;
     }
 
     * {
       box-sizing: border-box;
-      margin: 0;
-      padding: 0;
       -webkit-tap-highlight-color: transparent;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
     }
 
     body {
-      background-color: var(--bg-dark);
-      color: #ffffff;
-      height: 100dvh;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
+      background-color: #000000;
+      color: var(--silver-bright);
+      min-height: 100dvh;
+      overflow-x: hidden;
+      margin: 0;
+    }
+
+    /* Panel Kaca Hitam AMOLED & Abu-abu Muda Transparan */
+    .amoled-glass {
+      background: linear-gradient(145deg, rgba(203, 213, 225, 0.08) 0%, rgba(2, 3, 6, 0.68) 100%);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(226, 232, 240, 0.16);
+    }
+
+    .silver-tint-glass {
+      background: rgba(203, 213, 225, 0.09);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(226, 232, 240, 0.16);
+    }
+
+    .silver-tint-glass:hover {
+      background: rgba(226, 232, 240, 0.15);
+      border-color: rgba(226, 232, 240, 0.3);
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Custom Scrollbar Halus */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.25);
+      border-radius: 99px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(226, 232, 240, 0.45);
     }
 
     /* ================= SPLASH / INTRO SCREEN ================= */
@@ -37,115 +79,86 @@
       position: fixed;
       inset: 0;
       z-index: 9999;
-      background: radial-gradient(circle at center, var(--bg-radial) 0%, var(--bg-dark) 75%);
+      background: radial-gradient(circle at center, #0e131e 0%, #000000 76%);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    #splash-screen.hidden {
+    #splash-screen.hidden-splash {
       opacity: 0;
       transform: scale(1.06);
       pointer-events: none;
     }
 
-    /* Tahap 1: Loading Spinner ala iOS/Admin Console */
-    #loader-stage {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 14px;
-      transition: opacity 0.4s ease;
-    }
-
-    .loader-title {
-      font-size: 20px;
-      font-weight: 600;
-      letter-spacing: 0.5px;
-      color: var(--silver-light);
-    }
-
-    .loader-sub {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 13px;
-      color: var(--silver-muted);
-    }
-
-    .spinner {
-      width: 14px;
-      height: 14px;
+    .spinner-ring {
+      width: 15px;
+      height: 15px;
       border: 2px solid rgba(255, 255, 255, 0.15);
-      border-top-color: var(--silver-light);
+      border-top-color: #f5c242;
       border-radius: 50%;
-      animation: spin 0.8s linear infinite;
+      animation: spin 0.7s linear infinite;
     }
 
     @keyframes spin {
       to { transform: rotate(360deg); }
     }
 
-    /* Tahap 2: Logo Reveal & Tombol Masuk */
-    #brand-stage {
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      padding: 0 24px;
+    /* Pure CSS Fallback Anti-Macet (~750ms) */
+    @keyframes autoHideLoaderFallback {
+      0%, 88% { opacity: 1; visibility: visible; }
+      100% { opacity: 0; visibility: hidden; pointer-events: none; }
     }
 
-    .logo-wrapper {
-      position: relative;
-      width: 120px;
-      height: 120px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 24px;
+    @keyframes autoShowBrandFallback {
+      0%, 88% { opacity: 0; }
+      100% { opacity: 1; }
     }
 
-    /* Lingkaran halus di belakang logo */
+    #loader-stage {
+      animation: autoHideLoaderFallback 0.75s ease forwards;
+    }
+
+    #brand-stage.auto-reveal-ready {
+      display: flex !important;
+      animation: autoShowBrandFallback 0.75s ease forwards;
+    }
+
+    /* Pulse Ring Logo */
     .pulse-ring {
       position: absolute;
-      width: 112px;
-      height: 112px;
+      width: 118px;
+      height: 118px;
       border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(245, 194, 66, 0.25);
       opacity: 0;
-      animation: ringExpand 2.2s cubic-bezier(0.16, 1, 0.3, 1) forwards 0.2s;
+      animation: ringExpand 2.1s cubic-bezier(0.16, 1, 0.3, 1) forwards 0.15s;
     }
 
     @keyframes ringExpand {
       0% { transform: scale(0.75); opacity: 0; }
       50% { opacity: 1; }
-      100% { transform: scale(1.15); opacity: 0.35; }
+      100% { transform: scale(1.18); opacity: 0.35; }
     }
 
     /* Animasi SVG Menggambar Garis */
-    .logo-svg {
-      width: 84px;
-      height: 84px;
-      filter: drop-shadow(0 10px 25px rgba(0, 0, 0, 0.8));
-    }
-
     .draw-path {
-      stroke-dasharray: 320;
-      stroke-dashoffset: 320;
-      animation: drawStroke 1.4s cubic-bezier(0.33, 1, 0.68, 1) forwards;
+      stroke-dasharray: 340;
+      stroke-dashoffset: 340;
+      animation: drawStroke 1.35s cubic-bezier(0.33, 1, 0.68, 1) forwards;
     }
 
     .fill-fade {
       opacity: 0;
-      animation: fadeInFill 0.8s ease forwards 0.75s;
+      animation: fadeInFill 0.75s ease forwards 0.65s;
     }
 
     .gold-gem {
       opacity: 0;
-      transform-origin: center;
-      animation: gemPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards 1.1s;
+      transform-origin: 60px 63px;
+      animation: gemPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards 1s;
     }
 
     @keyframes drawStroke {
@@ -157,59 +170,26 @@
     }
 
     @keyframes gemPop {
-      0% { opacity: 0; transform: scale(0.3); }
+      0% { opacity: 0; transform: scale(0.2); }
       100% { opacity: 1; transform: scale(1); }
     }
 
-    /* Teks Brand */
-    .brand-title {
-      font-size: 21px;
-      font-weight: 700;
-      letter-spacing: 5.5px;
-      color: #ffffff;
-      margin-bottom: 8px;
+    .slide-up-1 {
       opacity: 0;
       transform: translateY(10px);
-      animation: slideUpFade 0.7s ease forwards 0.85s;
+      animation: slideUpFade 0.65s ease forwards 0.75s;
     }
 
-    .brand-subtitle {
-      font-size: 10.5px;
-      font-weight: 600;
-      letter-spacing: 3.5px;
-      color: var(--silver-muted);
-      text-transform: uppercase;
-      margin-bottom: 34px;
+    .slide-up-2 {
       opacity: 0;
       transform: translateY(10px);
-      animation: slideUpFade 0.7s ease forwards 1.05s;
+      animation: slideUpFade 0.65s ease forwards 0.95s;
     }
 
-    /* Tombol MASUK LANGSUNG */
-    .enter-btn {
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      color: var(--silver-light);
-      padding: 12px 28px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 2.5px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
+    .slide-up-3 {
       opacity: 0;
       transform: translateY(12px);
-      animation: slideUpFade 0.7s ease forwards 1.3s;
-      transition: all 0.25s ease;
-    }
-
-    .enter-btn:hover, .enter-btn:active {
-      background: rgba(255, 255, 255, 0.12);
-      border-color: #ffffff;
-      color: #ffffff;
-      transform: scale(0.97);
+      animation: slideUpFade 0.65s ease forwards 1.15s;
     }
 
     @keyframes slideUpFade {
@@ -219,154 +199,111 @@
       }
     }
 
-    /* ================= APLIKASI UTAMA (CATATAN) ================= */
-    #main-app {
-      flex: 1;
-      display: flex;
+    /* ================= PIN LOCK OVERLAY ================= */
+    #pin-lock-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 8888;
+      background: rgba(0, 0, 0, 0.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      display: none;
       flex-direction: column;
-      padding: 20px;
-      max-width: 600px;
-      width: 100%;
-      margin: 0 auto;
-      opacity: 0;
-      transition: opacity 0.6s ease 0.2s;
-      overflow-y: auto;
-    }
-
-    #main-app.visible {
-      opacity: 1;
-    }
-
-    .app-header {
-      display: flex;
-      justify-content: space-between;
       align-items: center;
-      padding: 10px 0 20px;
-      border-bottom: 1px solid var(--border-subtle);
-      margin-bottom: 20px;
+      justify-content: center;
+      padding: 24px;
     }
 
-    .app-header h1 {
-      font-size: 20px;
-      font-weight: 700;
-      letter-spacing: 1px;
+    .pin-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(226, 232, 240, 0.4);
+      transition: all 0.15s ease;
+    }
+    .pin-dot.filled {
+      background-color: #f5c242;
+      border-color: #f5c242;
+      box-shadow: 0 0 12px rgba(245, 194, 66, 0.55);
     }
 
-    .replay-btn {
-      background: var(--card-bg);
-      border: 1px solid var(--border-subtle);
-      color: var(--silver-muted);
-      font-size: 11px;
-      padding: 6px 12px;
-      border-radius: 8px;
-      cursor: pointer;
-    }
-
-    .note-input-box {
-      background: var(--card-bg);
-      border: 1px solid var(--border-subtle);
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 20px;
-    }
-
-    .note-input-box input,
-    .note-input-box textarea {
-      width: 100%;
-      background: transparent;
-      border: none;
-      color: #fff;
-      outline: none;
-    }
-
-    .note-input-box input {
-      font-size: 16px;
+    .keypad-btn {
+      width: 68px;
+      height: 68px;
+      border-radius: 999px;
+      background: rgba(203, 213, 225, 0.08);
+      border: 1px solid rgba(226, 232, 240, 0.16);
+      font-size: 22px;
       font-weight: 600;
-      margin-bottom: 10px;
-    }
-
-    .note-input-box textarea {
-      font-size: 14px;
-      color: var(--silver-light);
-      resize: none;
-      height: 80px;
-      line-height: 1.5;
-    }
-
-    .save-btn {
-      margin-top: 10px;
-      width: 100%;
-      background: #ffffff;
-      color: #07090e;
-      font-weight: 700;
-      font-size: 12px;
-      letter-spacing: 1.5px;
-      padding: 12px;
-      border: none;
-      border-radius: 10px;
-      cursor: pointer;
-    }
-
-    .notes-list {
+      color: #f8fafc;
       display: flex;
-      flex-direction: column;
-      gap: 12px;
-      padding-bottom: 40px;
-    }
-
-    .note-card {
-      background: var(--card-bg);
-      border: 1px solid var(--border-subtle);
-      border-radius: 14px;
-      padding: 14px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-    }
-
-    .note-card h3 {
-      font-size: 15px;
-      margin-bottom: 4px;
-      color: #fff;
-    }
-
-    .note-card p {
-      font-size: 13px;
-      color: var(--silver-muted);
-      line-height: 1.4;
-      white-space: pre-wrap;
-    }
-
-    .delete-btn {
-      background: none;
-      border: none;
-      color: #ef4444;
-      font-size: 12px;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
-      padding: 4px;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+    .keypad-btn:active {
+      background: rgba(245, 194, 66, 0.22);
+      border-color: #f5c242;
+      transform: scale(0.94);
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      50% { transform: translateX(8px); }
+      75% { transform: translateX(-6px); }
+    }
+    .shake-anim {
+      animation: shake 0.35s ease;
     }
   </style>
 </head>
-<body>
+<body class="selection:bg-amber-400 selection:text-slate-950 bg-black">
+
+  <!-- ================= WATERMARK LOGO GAGAH DI TENGAH LAYAR ================= -->
+  <div aria-hidden="true" class="fixed inset-0 z-0 pointer-events-none flex flex-col items-center justify-center overflow-hidden select-none">
+    <div class="absolute w-[340px] h-[340px] sm:w-[480px] sm:h-[480px] rounded-full bg-amber-400/[0.045] blur-3xl"></div>
+    <div class="relative flex flex-col items-center justify-center opacity-[0.2]">
+      <svg class="w-[270px] h-[270px] sm:w-[330px] sm:h-[330px] drop-shadow-[0_0_45px_rgba(245,194,66,0.24)]" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="wmSilverGrad" x1="15" y1="10" x2="105" y2="110" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#FFFFFF" />
+            <stop offset="50%" stop-color="#CBD5E1" />
+            <stop offset="100%" stop-color="#475569" />
+          </linearGradient>
+          <linearGradient id="wmDarkPlate" x1="30" y1="20" x2="90" y2="100" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#1E293B" />
+            <stop offset="100%" stop-color="#020408" />
+          </linearGradient>
+        </defs>
+        <path d="M24 22 H96 L88 74 L60 104 L32 74 L24 22 Z" stroke="url(#wmSilverGrad)" stroke-width="2.4" stroke-linejoin="round" />
+        <path d="M32 28 H56 V88 L38 69 L32 28 Z" fill="url(#wmDarkPlate)" stroke="#94A3B8" stroke-width="1.2" />
+        <path d="M88 28 H64 V88 L82 69 L88 28 Z" fill="url(#wmDarkPlate)" stroke="#94A3B8" stroke-width="1.2" />
+        <path d="M38 38 H51 M69 38 H82 M39 47 H51 M69 47 H81" stroke="#E2E8F0" stroke-width="1.8" stroke-linecap="round" />
+        <polygon points="60,52 67,63 60,74 53,63" fill="#F5C242" />
+      </svg>
+      <span class="mt-2 text-xs sm:text-sm font-extrabold tracking-[0.45em] text-slate-200/80 uppercase">FINORA VAULT</span>
+    </div>
+  </div>
 
   <!-- ================= LAYAR INTRO PREMIUM ================= -->
-  <div id="splash-screen">
-    <!-- Fase 1: Memuat -->
-    <div id="loader-stage">
-      <div class="loader-title">Finora Catatan</div>
-      <div class="loader-sub">
-        <div class="spinner"></div>
-        <span>Memuat...</span>
+  <div id="splash-screen" onclick="handleSplashTap(event)">
+    <!-- Tahap 1: Memuat (Ketuk untuk langsung ke logo) -->
+    <div id="loader-stage" class="flex flex-col items-center gap-3.5 transition-opacity duration-300 cursor-pointer">
+      <div class="text-xl font-semibold tracking-wider text-slate-100">Finora Catatan</div>
+      <div class="flex items-center gap-2.5 text-xs tracking-widest uppercase text-slate-400">
+        <div class="spinner-ring"></div>
+        <span>MEMUAT...</span>
       </div>
     </div>
 
-    <!-- Fase 2: Logo & Tombol Masuk -->
-    <div id="brand-stage">
-      <div class="logo-wrapper">
+    <!-- Tahap 2: Logo Reveal -->
+    <div id="brand-stage" class="hidden auto-reveal-ready flex-col items-center text-center px-6">
+      <div class="relative w-32 h-32 flex items-center justify-center mb-6">
         <div class="pulse-ring"></div>
-        <!-- Logo SVG Premium: Perisai Pena & Lembar Catatan -->
-        <svg class="logo-svg" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <svg class="w-24 h-24 drop-shadow-[0_12px_28px_rgba(0,0,0,0.9)]" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <linearGradient id="silverGrad" x1="15" y1="10" x2="105" y2="110" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stop-color="#FFFFFF" />
@@ -375,16 +312,14 @@
             </linearGradient>
             <linearGradient id="darkPlate" x1="30" y1="20" x2="90" y2="100" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stop-color="#1E293B" />
-              <stop offset="100%" stop-color="#0B0F19" />
+              <stop offset="100%" stop-color="#090D16" />
             </linearGradient>
           </defs>
 
-          <!-- Bingkai Perisai Luar -->
           <path class="draw-path"
             d="M24 22 H96 L88 74 L60 104 L32 74 L24 22 Z"
             stroke="url(#silverGrad)" stroke-width="2.5" stroke-linejoin="round" />
 
-          <!-- Lapisan Dalam Geometris (Kiri & Kanan Ujung Pena) -->
           <path class="fill-fade"
             d="M32 28 H56 V88 L38 69 L32 28 Z"
             fill="url(#darkPlate)" stroke="#64748B" stroke-width="1.2" />
@@ -392,132 +327,1234 @@
             d="M88 28 H64 V88 L82 69 L88 28 Z"
             fill="url(#darkPlate)" stroke="#64748B" stroke-width="1.2" />
 
-          <!-- Garis Catatan Minimalis di Atas -->
           <path class="draw-path"
             d="M38 38 H51 M69 38 H82 M39 47 H51 M69 47 H81"
             stroke="#CBD5E1" stroke-width="1.8" stroke-linecap="round" />
 
-          <!-- Inti Berlian Emas (Ujung Pena Premium) -->
           <polygon class="gold-gem"
             points="60,52 67,63 60,74 53,63"
             fill="#F5C242" />
         </svg>
       </div>
 
-      <div class="brand-title">FINORA CATATAN</div>
-      <div class="brand-subtitle">WORKSPACE &amp; SMART NOTES</div>
+      <h1 class="slide-up-1 text-xl sm:text-2xl font-bold tracking-[0.35em] text-white mb-2">
+        FINORA CATATAN
+      </h1>
+      <p class="slide-up-2 text-[10px] sm:text-[11px] font-semibold tracking-[0.32em] text-slate-400 uppercase mb-9">
+        WORKSPACE &amp; SMART NOTES
+      </p>
 
-      <button class="enter-btn" onclick="enterApp()">
-        MASUK LANGSUNG <span>→</span>
+      <button id="enter-app-btn" onclick="event.stopPropagation(); enterApp();"
+        class="slide-up-3 group bg-slate-200/[0.08] hover:bg-amber-400 hover:text-slate-950 border border-slate-200/30 hover:border-amber-400 text-slate-100 px-7 py-3 rounded-full text-[11px] font-bold tracking-[0.22em] uppercase transition-all duration-200 flex items-center gap-2.5 cursor-pointer active:scale-95">
+        <span>MASUK LANGSUNG</span>
+        <span class="transition-transform duration-200 group-hover:translate-x-1">→</span>
       </button>
     </div>
   </div>
 
-  <!-- ================= HALAMAN UTAMA CATATAN ================= -->
-  <div id="main-app">
-    <div class="app-header">
-      <h1>Finora Catatan</h1>
-      <button class="replay-btn" onclick="replayIntro()">Putar Intro</button>
+  <!-- ================= LAYAR KUNCI PIN (4-DIGIT) ================= -->
+  <div id="pin-lock-screen">
+    <div class="mb-6 flex flex-col items-center text-center">
+      <div class="w-12 h-12 rounded-2xl bg-amber-400/10 border border-amber-400/30 flex items-center justify-center mb-4">
+        <svg class="w-6 h-6 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+      </div>
+      <h2 id="pin-title" class="text-base font-bold tracking-[0.2em] uppercase text-white">MASUKKAN PIN KEAMANAN</h2>
+      <p id="pin-subtitle" class="text-xs text-slate-400 mt-1">Akses dilindungi oleh Finora Vault</p>
     </div>
 
-    <div class="note-input-box">
-      <input type="text" id="note-title" placeholder="Judul catatan..." />
-      <textarea id="note-content" placeholder="Tulis ide, rencana, atau catatan penting..."></textarea>
-      <button class="save-btn" onclick="addNote()">SIMPAN CATATAN</button>
+    <div id="pin-dots-container" class="flex gap-4 mb-8">
+      <div class="pin-dot" id="dot-0"></div>
+      <div class="pin-dot" id="dot-1"></div>
+      <div class="pin-dot" id="dot-2"></div>
+      <div class="pin-dot" id="dot-3"></div>
     </div>
 
-    <div class="notes-list" id="notes-list"></div>
+    <div class="grid grid-cols-3 gap-4">
+      <button class="keypad-btn" onclick="pressPin('1')">1</button>
+      <button class="keypad-btn" onclick="pressPin('2')">2</button>
+      <button class="keypad-btn" onclick="pressPin('3')">3</button>
+      <button class="keypad-btn" onclick="pressPin('4')">4</button>
+      <button class="keypad-btn" onclick="pressPin('5')">5</button>
+      <button class="keypad-btn" onclick="pressPin('6')">6</button>
+      <button class="keypad-btn" onclick="pressPin('7')">7</button>
+      <button class="keypad-btn" onclick="pressPin('8')">8</button>
+      <button class="keypad-btn" onclick="pressPin('9')">9</button>
+      <button class="keypad-btn !text-xs !tracking-widest !text-slate-400" id="pin-cancel-btn" onclick="cancelPinSetup()">BATAL</button>
+      <button class="keypad-btn" onclick="pressPin('0')">0</button>
+      <button class="keypad-btn !text-sm !text-slate-300" onclick="backspacePin()">⌫</button>
+    </div>
+  </div>
+
+  <!-- ================= APLIKASI UTAMA ================= -->
+  <div id="main-app" class="relative z-10 opacity-0 transition-opacity duration-500 max-w-4xl mx-auto w-full px-4 sm:px-6 pb-20">
+    
+    <!-- HEADER TEGAS (HITAM AMOLED & ABU-ABU MUDA TRANSPARAN) -->
+    <header class="sticky top-0 z-30 bg-black/55 backdrop-blur-xl border-b border-slate-200/15 py-4 mb-6 -mx-4 px-4 sm:-mx-6 sm:px-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl silver-tint-glass flex items-center justify-center shadow-inner">
+            <svg class="w-5 h-5" viewBox="0 0 120 120" fill="none">
+              <path d="M24 22 H96 L88 74 L60 104 L32 74 L24 22 Z" stroke="#E2E8F0" stroke-width="5" stroke-linejoin="round" />
+              <polygon points="60,48 69,62 60,76 51,62" fill="#F5C242" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-sm sm:text-base font-extrabold tracking-[0.2em] text-white uppercase">FINORA CATATAN</h1>
+              <span class="hidden sm:inline-block text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-400/15 text-amber-300 border border-amber-400/35">PRO</span>
+            </div>
+            <p class="text-[11px] text-slate-300/80" id="stats-counter">0 Catatan Tersimpan</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="openPinSettings()" id="pin-status-btn"
+            class="px-3 py-2 rounded-lg silver-tint-glass text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition cursor-pointer"
+            title="Atur Kunci PIN 4-Digit">
+            <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <span id="pin-btn-label" class="hidden sm:inline">PIN Off</span>
+          </button>
+
+          <button onclick="openBackupModal()"
+            class="px-3 py-2 rounded-lg bg-amber-400/10 hover:bg-amber-400/20 backdrop-blur-md border border-amber-400/40 text-xs font-semibold text-amber-300 flex items-center gap-1.5 transition cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+            <span>Backup / Restore</span>
+          </button>
+
+          <button onclick="replayIntro()"
+            class="px-3 py-2 rounded-lg silver-tint-glass text-xs font-semibold text-slate-200 transition cursor-pointer"
+            title="Putar Ulang Animasi Intro">
+            Putar Intro
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ================= EDITOR CATATAN TEGAS ================= -->
+    <section id="editor-card" class="amoled-glass rounded-2xl p-4 sm:p-5 mb-6 shadow-[0_12px_32px_rgba(0,0,0,0.75)] transition-all">
+      <div class="flex items-center justify-between mb-3 pb-2.5 border-b border-slate-200/15">
+        <span id="editor-mode-label" class="text-[11px] font-bold tracking-[0.2em] uppercase text-amber-400 flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+          CATATAN BARU
+        </span>
+        <button id="cancel-edit-btn" onclick="resetEditor()" class="hidden text-xs text-slate-300 hover:text-white underline cursor-pointer">
+          Batal Edit
+        </button>
+      </div>
+
+      <input type="text" id="note-title" placeholder="Judul catatan strategis..."
+        class="w-full bg-transparent text-base sm:text-lg font-bold text-white placeholder-slate-300/60 outline-none mb-3" />
+
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-3 pb-3 border-b border-slate-200/15">
+        <!-- Kategori Dropdown + "Lainnya (...)" -->
+        <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-300/80">Kategori:</span>
+          <div class="relative" id="custom-category-wrapper">
+            <button type="button" id="category-dropdown-trigger" onclick="toggleCategoryDropdown(event)"
+              class="silver-tint-glass rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-100 flex items-center justify-between gap-2.5 min-w-[140px] cursor-pointer transition">
+              <span id="selected-category-text">Strategi</span>
+              <svg id="category-chevron" class="w-3.5 h-3.5 text-slate-300 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+
+            <div id="category-dropdown-menu"
+              class="hidden absolute left-0 mt-2 w-56 rounded-xl bg-slate-200/[0.12] backdrop-blur-2xl border border-slate-200/25 shadow-[0_18px_45px_rgba(0,0,0,0.9)] z-50 overflow-hidden divide-y divide-slate-200/15">
+              <div id="category-options-list" class="bg-black/75"></div>
+            </div>
+          </div>
+
+          <div id="custom-category-input-box" class="hidden flex-1 sm:flex-initial">
+            <input type="text" id="custom-category-input" placeholder="Tulis nama kategori sendiri..."
+              class="w-full sm:w-52 bg-slate-200/[0.1] border border-amber-400/50 focus:border-amber-400 rounded-lg px-3 py-1.5 text-xs font-semibold text-white placeholder-slate-400 outline-none transition" />
+          </div>
+        </div>
+
+        <!-- Warna Aksen Kartu -->
+        <div class="flex items-center gap-2">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-300/80">Aksen:</span>
+          <div class="flex items-center gap-1.5" id="accent-selector">
+            <button type="button" onclick="selectAccent('gold')" data-accent="gold"
+              class="accent-btn w-5 h-5 rounded-full bg-[#f5c242] ring-2 ring-white ring-offset-2 ring-offset-black cursor-pointer" title="Emas"></button>
+            <button type="button" onclick="selectAccent('silver')" data-accent="silver"
+              class="accent-btn w-5 h-5 rounded-full bg-[#cbd5e1] opacity-60 hover:opacity-100 cursor-pointer" title="Perak"></button>
+            <button type="button" onclick="selectAccent('emerald')" data-accent="emerald"
+              class="accent-btn w-5 h-5 rounded-full bg-[#10b981] opacity-60 hover:opacity-100 cursor-pointer" title="Zamrud"></button>
+            <button type="button" onclick="selectAccent('crimson')" data-accent="crimson"
+              class="accent-btn w-5 h-5 rounded-full bg-[#ef4444] opacity-60 hover:opacity-100 cursor-pointer" title="Merah Crimson"></button>
+          </div>
+        </div>
+
+        <!-- Toggle Mode Checklist -->
+        <button type="button" id="toggle-checklist-btn" onclick="toggleChecklistMode()"
+          class="px-2.5 py-1.5 rounded-lg silver-tint-glass text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition cursor-pointer">
+          <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <polyline points="9 11 12 14 22 4"></polyline>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+          </svg>
+          <span id="checklist-mode-text">Mode Teks</span>
+        </button>
+      </div>
+
+      <!-- Area Teks Biasa -->
+      <div id="text-editor-area">
+        <textarea id="note-content" rows="4" placeholder="Tulis analisis, rencana eksekusi, atau catatan penting..."
+          class="w-full bg-transparent text-sm text-slate-100 placeholder-slate-300/55 outline-none resize-y leading-relaxed"></textarea>
+      </div>
+
+      <!-- Area Checklist Interaktif -->
+      <div id="checklist-editor-area" class="hidden space-y-2 mb-2">
+        <div id="checklist-items-container" class="space-y-2"></div>
+        <div class="flex items-center gap-2 pt-1">
+          <input type="text" id="new-check-input" placeholder="Tambah item tugas baru lalu tekan Enter..."
+            onkeydown="if(event.key==='Enter'){event.preventDefault();addChecklistItem();}"
+            class="flex-1 bg-slate-200/[0.08] border border-slate-200/15 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-400 outline-none focus:border-amber-400" />
+          <button type="button" onclick="addChecklistItem()"
+            class="px-3 py-2 rounded-lg silver-tint-glass text-xs font-bold text-white cursor-pointer">
+            + Item
+          </button>
+        </div>
+      </div>
+
+      <!-- Tombol Simpan -->
+      <div class="mt-4 flex items-center justify-end gap-2">
+        <button onclick="saveNote()" id="save-note-btn"
+          class="w-full sm:w-auto px-6 py-3 rounded-xl bg-slate-100 hover:bg-amber-400 text-slate-950 font-extrabold text-xs tracking-[0.2em] uppercase transition-all cursor-pointer active:scale-[0.98] shadow-lg">
+          SIMPAN CATATAN
+        </button>
+      </div>
+    </section>
+
+    <!-- ================= PENCARIAN & FILTER ================= -->
+    <section class="mb-5 space-y-3">
+      <div class="relative">
+        <svg class="w-4 h-4 text-slate-300/70 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="text" id="search-input" oninput="renderNotes()" placeholder="Cari judul, isi catatan, atau tugas..."
+          class="w-full amoled-glass focus:border-amber-400 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-slate-300/60 outline-none transition" />
+      </div>
+
+      <div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar" id="filter-bar"></div>
+    </section>
+
+    <!-- ================= DAFTAR KARTU CATATAN ================= -->
+    <main id="notes-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></main>
+
+    <!-- EMPTY STATE TRANSPARAN -->
+    <div id="empty-state" class="hidden flex-col items-center justify-center text-center py-16 px-6 bg-slate-200/[0.04] backdrop-blur-sm border border-dashed border-slate-200/20 rounded-2xl">
+      <div class="w-14 h-14 rounded-2xl silver-tint-glass flex items-center justify-center mb-4 text-slate-200">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="16" y1="13" x2="8" y2="13"></line>
+          <line x1="16" y1="17" x2="8" y2="17"></line>
+        </svg>
+      </div>
+      <h3 class="text-sm font-bold tracking-[0.15em] uppercase text-white mb-1">BELUM ADA CATATAN DITEMUKAN</h3>
+      <p class="text-xs text-slate-300/80 max-w-sm leading-relaxed">
+        Buat catatan strategis baru di atas, atau pulihkan data cadangan Anda melalui menu <span class="text-amber-400 font-semibold">Backup / Restore</span>.
+      </p>
+    </div>
+  </div>
+
+  <!-- ================= MODAL BACKUP & RESTORE ================= -->
+  <div id="backup-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-md p-4">
+    <div class="amoled-glass rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-200/15">
+        <div>
+          <h3 class="text-sm font-extrabold tracking-[0.2em] uppercase text-white">BACKUP &amp; RESTORE DATA</h3>
+          <p class="text-[11px] text-slate-300/80 mt-0.5">Kelola cadangan JSON lokal maupun dari Google Drive</p>
+        </div>
+        <button onclick="closeBackupModal()" class="p-1.5 rounded-lg silver-tint-glass text-slate-200 cursor-pointer">✕</button>
+      </div>
+
+      <div class="mb-5 p-3.5 rounded-xl bg-slate-200/[0.06] border border-slate-200/15">
+        <div class="text-xs font-bold uppercase tracking-wider text-amber-400 mb-1">1. Ekspor Cadangan Saat Ini</div>
+        <p class="text-[11px] text-slate-300 mb-3">Unduh seluruh catatan ke file <code class="text-white">.json</code> atau salin teks cadangan untuk disimpan di Google Drive.</p>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="exportJSONFile()"
+            class="flex-1 py-2 px-3 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs tracking-wider uppercase cursor-pointer">
+            Unduh File .JSON
+          </button>
+          <button onclick="copyBackupJSON()"
+            class="flex-1 py-2 px-3 rounded-lg silver-tint-glass text-white font-semibold text-xs tracking-wider uppercase cursor-pointer">
+            Salin Teks JSON
+          </button>
+        </div>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-slate-200/[0.06] border border-slate-200/15">
+        <div class="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-1">2. Pulihkan (Restore) Cadangan</div>
+        <p class="text-[11px] text-slate-300 mb-3">
+          Jika Anda memiliki file backup dari Google Drive, unduh file tersebut ke perangkat Anda lalu pilih filenya di bawah ini, atau tempel (paste) isi teks JSON-nya:
+        </p>
+
+        <label class="block w-full mb-3 cursor-pointer">
+          <div class="w-full py-2.5 px-3 rounded-lg border border-dashed border-slate-200/25 hover:border-amber-400 bg-black/55 text-center text-xs font-semibold text-slate-200 transition">
+            📂 Pilih File Backup (.json) dari Perangkat
+          </div>
+          <input type="file" id="restore-file-input" accept=".json,application/json,text/plain" onchange="handleFileRestore(event)" class="hidden" />
+        </label>
+
+        <textarea id="restore-text-input" rows="4"
+          placeholder='Atau tempel (paste) isi teks JSON backup Anda di sini (contoh: [{"title":"...","content":"..."}])...'
+          class="w-full bg-black/60 border border-slate-200/15 focus:border-amber-400 rounded-lg p-2.5 text-xs font-mono text-slate-100 placeholder-slate-400 outline-none mb-3"></textarea>
+
+        <div class="flex items-center justify-between gap-2">
+          <label class="flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer">
+            <input type="checkbox" id="merge-backup-checkbox" checked class="accent-amber-400" />
+            <span>Gabungkan dengan catatan yang ada</span>
+          </label>
+          <button onclick="restoreFromText()"
+            class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs tracking-wider uppercase cursor-pointer">
+            Pulihkan Data
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL KONFIRMASI HAPUS ================= -->
+  <div id="delete-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="amoled-glass border-red-500/40 rounded-2xl max-w-sm w-full p-5 shadow-2xl">
+      <h3 class="text-sm font-extrabold tracking-[0.15em] uppercase text-white mb-1.5">HAPUS CATATAN INI?</h3>
+      <p class="text-xs text-slate-300 mb-5 leading-relaxed">Tindakan ini permanen dan catatan yang dihapus tidak dapat dikembalikan kecuali Anda memiliki file backup.</p>
+      <div class="flex items-center justify-end gap-2">
+        <button onclick="closeDeleteModal()" class="px-4 py-2 rounded-lg silver-tint-glass text-xs font-semibold text-slate-200 cursor-pointer">
+          Batal
+        </button>
+        <button onclick="confirmDeleteNote()" class="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-xs font-bold text-white uppercase tracking-wider cursor-pointer">
+          Ya, Hapus
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TOAST NOTIFICATION ================= -->
+  <div id="toast-box" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[10000] pointer-events-none opacity-0 transition-all duration-300 translate-y-3">
+    <div id="toast-message" class="px-4 py-2.5 rounded-full bg-black/85 backdrop-blur-xl border border-amber-400/50 text-xs font-semibold text-white shadow-2xl flex items-center gap-2">
+      <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+      <span id="toast-text">Notifikasi</span>
+    </div>
   </div>
 
   <script>
-    const splash = document.getElementById('splash-screen');
-    const loaderStage = document.getElementById('loader-stage');
-    const brandStage = document.getElementById('brand-stage');
-    const mainApp = document.getElementById('main-app');
+    // ================= STATE APLIKASI =================
+    const STORAGE_KEY = 'finora_catatan_pro_v1';
+    const PIN_STORAGE_KEY = 'finora_catatan_pin_v1';
+    const BASE_CATEGORIES = ['Strategi', 'Saham', 'Pribadi', 'Penting'];
+    const CUSTOM_OPTION_LABEL = 'Lainnya (...)';
 
-    // Jalankan urutan animasi saat pertama kali dibuka
+    let notes = [];
+    let currentFilter = 'Semua';
+    let selectedCategoryOption = 'Strategi';
+    let selectedAccent = 'gold';
+    let isChecklistMode = false;
+    let tempChecklist = [];
+    let editingNoteId = null;
+    let pendingDeleteId = null;
+
+    // State PIN
+    let savedPin = null;
+    let pinMode = 'unlock'; // 'unlock' | 'setup' | 'disable'
+    let pinBuffer = '';
+
+    // ================= INISIALISASI DATA =================
+    function loadFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        notes = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(notes)) notes = [];
+      } catch (e) {
+        notes = [];
+      }
+
+      try {
+        savedPin = localStorage.getItem(PIN_STORAGE_KEY);
+      } catch (e) {
+        savedPin = null;
+      }
+      updatePinButtonUI();
+    }
+
+    function saveToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+      } catch (e) {
+        showToast('Gagal menyimpan ke penyimpanan lokal.');
+      }
+    }
+
+    // ================= ANIMASI INTRO SPLASH SCREEN =================
+    let introStageTimer = null;
+    let brandShown = false;
+
+    function showBrandStageNow() {
+      if (brandShown) return;
+      brandShown = true;
+      if (introStageTimer) {
+        clearTimeout(introStageTimer);
+        introStageTimer = null;
+      }
+      const loader = document.getElementById('loader-stage');
+      const brand = document.getElementById('brand-stage');
+      if (loader) {
+        loader.style.opacity = '0';
+        loader.style.display = 'none';
+      }
+      if (brand) {
+        brand.classList.remove('hidden');
+        brand.style.display = 'flex';
+        brand.style.opacity = '1';
+      }
+    }
+
+    function handleSplashTap() {
+      if (!brandShown) {
+        showBrandStageNow();
+      }
+    }
+
     function startIntroSequence() {
-      splash.classList.remove('hidden');
-      mainApp.classList.remove('visible');
-      loaderStage.style.display = 'flex';
-      loaderStage.style.opacity = '1';
-      brandStage.style.display = 'none';
+      try {
+        brandShown = false;
+        const splash = document.getElementById('splash-screen');
+        const loader = document.getElementById('loader-stage');
+        const brand = document.getElementById('brand-stage');
+        const mainApp = document.getElementById('main-app');
 
-      // Setelah 1.1 detik, ganti layar "Memuat..." menjadi animasi logo
-      setTimeout(() => {
-        loaderStage.style.opacity = '0';
-        setTimeout(() => {
-          loaderStage.style.display = 'none';
-          brandStage.style.display = 'flex';
-        }, 350);
-      }, 1100);
+        splash.classList.remove('hidden-splash');
+        mainApp.classList.add('opacity-0');
+        loader.style.display = 'flex';
+        loader.style.opacity = '1';
+        brand.classList.add('hidden');
+        brand.style.display = 'none';
+
+        if (introStageTimer) clearTimeout(introStageTimer);
+        introStageTimer = setTimeout(() => {
+          showBrandStageNow();
+        }, 750);
+      } catch (e) {
+        showBrandStageNow();
+      }
     }
 
-    // Masuk ke halaman utama catatan
     function enterApp() {
-      splash.classList.add('hidden');
-      mainApp.classList.add('visible');
+      try {
+        const splash = document.getElementById('splash-screen');
+        const mainApp = document.getElementById('main-app');
+        if (splash) splash.classList.add('hidden-splash');
+        if (mainApp) mainApp.classList.remove('opacity-0');
+
+        if (savedPin && savedPin.length === 4) {
+          openPinLock('unlock');
+        }
+      } catch (e) {
+        const splash = document.getElementById('splash-screen');
+        if (splash) splash.style.display = 'none';
+      }
     }
 
-    // Tombol untuk melihat ulang animasi intro
     function replayIntro() {
-      // Reset animasi SVG & teks dengan mengganti ulang elemen
-      const clone = brandStage.cloneNode(true);
-      brandStage.parentNode.replaceChild(clone, brandStage);
-      location.reload();
+      const brandStage = document.getElementById('brand-stage');
+      if (brandStage && brandStage.parentNode) {
+        const clone = brandStage.cloneNode(true);
+        brandStage.parentNode.replaceChild(clone, brandStage);
+      }
+      startIntroSequence();
     }
 
-    // ================= LOGIKA PENYIMPANAN CATATAN (LOCALSTORAGE) =================
-    let notes = JSON.parse(localStorage.getItem('finora_notes') || '[]');
+    // ================= SISTEM KUNCI PIN 4-DIGIT =================
+    function updatePinButtonUI() {
+      const label = document.getElementById('pin-btn-label');
+      if (!label) return;
+      if (savedPin && savedPin.length === 4) {
+        label.textContent = 'PIN Aktif';
+        label.classList.add('text-amber-400');
+      } else {
+        label.textContent = 'PIN Off';
+        label.classList.remove('text-amber-400');
+      }
+    }
+
+    function openPinSettings() {
+      if (savedPin && savedPin.length === 4) {
+        openPinLock('disable');
+      } else {
+        openPinLock('setup');
+      }
+    }
+
+    function openPinLock(mode) {
+      pinMode = mode;
+      pinBuffer = '';
+      updatePinDots();
+
+      const lockScreen = document.getElementById('pin-lock-screen');
+      const title = document.getElementById('pin-title');
+      const sub = document.getElementById('pin-subtitle');
+      const cancelBtn = document.getElementById('pin-cancel-btn');
+
+      if (mode === 'unlock') {
+        title.textContent = 'MASUKKAN PIN KEAMANAN';
+        sub.textContent = 'Masukkan 4 digit PIN untuk membuka catatan';
+        cancelBtn.style.visibility = 'hidden';
+      } else if (mode === 'setup') {
+        title.textContent = 'BUAT PIN BARU (4 DIGIT)';
+        sub.textContent = 'Lindungi catatan Anda dengan kunci PIN';
+        cancelBtn.style.visibility = 'visible';
+      } else if (mode === 'disable') {
+        title.textContent = 'NONAKTIFKAN PIN';
+        sub.textContent = 'Masukkan PIN saat ini untuk menonaktifkan';
+        cancelBtn.style.visibility = 'visible';
+      }
+
+      lockScreen.style.display = 'flex';
+    }
+
+    function cancelPinSetup() {
+      if (pinMode !== 'unlock') {
+        document.getElementById('pin-lock-screen').style.display = 'none';
+        pinBuffer = '';
+      }
+    }
+
+    function pressPin(digit) {
+      if (pinBuffer.length >= 4) return;
+      pinBuffer += digit;
+      updatePinDots();
+
+      if (pinBuffer.length === 4) {
+        setTimeout(() => verifyPinAction(), 150);
+      }
+    }
+
+    function backspacePin() {
+      pinBuffer = pinBuffer.slice(0, -1);
+      updatePinDots();
+    }
+
+    function updatePinDots() {
+      for (let i = 0; i < 4; i++) {
+        const dot = document.getElementById(`dot-${i}`);
+        if (dot) {
+          dot.classList.toggle('filled', i < pinBuffer.length);
+        }
+      }
+    }
+
+    function verifyPinAction() {
+      const dotsContainer = document.getElementById('pin-dots-container');
+      const lockScreen = document.getElementById('pin-lock-screen');
+
+      if (pinMode === 'unlock') {
+        if (pinBuffer === savedPin) {
+          lockScreen.style.display = 'none';
+          showToast('Akses dibuka.');
+        } else {
+          triggerPinError(dotsContainer);
+        }
+      } else if (pinMode === 'setup') {
+        savedPin = pinBuffer;
+        try { localStorage.setItem(PIN_STORAGE_KEY, savedPin); } catch (e) {}
+        lockScreen.style.display = 'none';
+        updatePinButtonUI();
+        showToast('Kunci PIN 4-digit berhasil diaktifkan.');
+      } else if (pinMode === 'disable') {
+        if (pinBuffer === savedPin) {
+          savedPin = null;
+          try { localStorage.removeItem(PIN_STORAGE_KEY); } catch (e) {}
+          lockScreen.style.display = 'none';
+          updatePinButtonUI();
+          showToast('Kunci PIN dinonaktifkan.');
+        } else {
+          triggerPinError(dotsContainer);
+        }
+      }
+    }
+
+    function triggerPinError(el) {
+      el.classList.add('shake-anim');
+      showToast('PIN salah. Silakan coba lagi.');
+      setTimeout(() => {
+        el.classList.remove('shake-anim');
+        pinBuffer = '';
+        updatePinDots();
+      }, 360);
+    }
+
+    // ================= EDITOR & CHECKLIST =================
+    function selectAccent(accent) {
+      selectedAccent = accent;
+      document.querySelectorAll('.accent-btn').forEach(btn => {
+        if (btn.dataset.accent === accent) {
+          btn.classList.remove('opacity-60');
+          btn.classList.add('ring-2', 'ring-white', 'ring-offset-2', 'ring-offset-black');
+        } else {
+          btn.classList.add('opacity-60');
+          btn.classList.remove('ring-2', 'ring-white', 'ring-offset-2', 'ring-offset-black');
+        }
+      });
+    }
+
+    function getAllAvailableCategories() {
+      const customCats = new Set();
+      notes.forEach(n => {
+        if (n.category && !BASE_CATEGORIES.includes(n.category)) {
+          customCats.add(n.category);
+        }
+      });
+      return [...BASE_CATEGORIES, ...Array.from(customCats)];
+    }
+
+    function renderCategoryDropdownOptions() {
+      const listEl = document.getElementById('category-options-list');
+      if (!listEl) return;
+
+      const options = [...getAllAvailableCategories(), CUSTOM_OPTION_LABEL];
+      listEl.innerHTML = options.map(opt => {
+        const isSelected = selectedCategoryOption === opt;
+        return `
+          <button type="button" onclick="selectCategoryOption('${escapeHTML(opt).replace(/'/g, "\\'")}')"
+            class="w-full px-4 py-3 text-left flex items-center justify-between text-xs sm:text-sm font-medium transition cursor-pointer ${isSelected ? 'bg-slate-200/[0.14] text-white' : 'text-slate-200 hover:bg-slate-200/[0.08]'}">
+            <span>${escapeHTML(opt)}</span>
+            <span class="w-4 h-4 rounded-full border flex items-center justify-center ${isSelected ? 'border-amber-400' : 'border-slate-400/60'}">
+              ${isSelected ? '<span class="w-2 h-2 rounded-full bg-amber-400"></span>' : ''}
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function toggleCategoryDropdown(event) {
+      if (event) event.stopPropagation();
+      const menu = document.getElementById('category-dropdown-menu');
+      const chevron = document.getElementById('category-chevron');
+      const isHidden = menu.classList.contains('hidden');
+
+      if (isHidden) {
+        renderCategoryDropdownOptions();
+        menu.classList.remove('hidden');
+        chevron.classList.add('rotate-180');
+      } else {
+        menu.classList.add('hidden');
+        chevron.classList.remove('rotate-180');
+      }
+    }
+
+    function selectCategoryOption(optionValue) {
+      selectedCategoryOption = optionValue;
+      document.getElementById('selected-category-text').textContent = optionValue;
+
+      const customBox = document.getElementById('custom-category-input-box');
+      const customInput = document.getElementById('custom-category-input');
+
+      if (optionValue === CUSTOM_OPTION_LABEL) {
+        customBox.classList.remove('hidden');
+        setTimeout(() => customInput.focus(), 50);
+      } else {
+        customBox.classList.add('hidden');
+      }
+
+      document.getElementById('category-dropdown-menu').classList.add('hidden');
+      document.getElementById('category-chevron').classList.remove('rotate-180');
+      renderCategoryDropdownOptions();
+    }
+
+    function getResolvedCategory() {
+      if (selectedCategoryOption === CUSTOM_OPTION_LABEL) {
+        const customVal = document.getElementById('custom-category-input').value.trim();
+        return customVal || 'Lainnya';
+      }
+      return selectedCategoryOption || 'Strategi';
+    }
+
+    document.addEventListener('click', function(e) {
+      const wrapper = document.getElementById('custom-category-wrapper');
+      const menu = document.getElementById('category-dropdown-menu');
+      const chevron = document.getElementById('category-chevron');
+      if (wrapper && menu && !wrapper.contains(e.target)) {
+        menu.classList.add('hidden');
+        if (chevron) chevron.classList.remove('rotate-180');
+      }
+    });
+
+    function toggleChecklistMode(forceState = null) {
+      isChecklistMode = forceState !== null ? forceState : !isChecklistMode;
+      const textArea = document.getElementById('text-editor-area');
+      const checkArea = document.getElementById('checklist-editor-area');
+      const modeText = document.getElementById('checklist-mode-text');
+
+      if (isChecklistMode) {
+        const rawText = document.getElementById('note-content').value.trim();
+        if (tempChecklist.length === 0 && rawText) {
+          tempChecklist = rawText.split('\n').filter(l => l.trim()).map(line => ({
+            text: line.replace(/^[-*•\[\]\sxX]+/, '').trim(),
+            done: false
+          }));
+        }
+        textArea.classList.add('hidden');
+        checkArea.classList.remove('hidden');
+        modeText.textContent = 'Mode Checklist';
+        renderEditorChecklist();
+      } else {
+        if (tempChecklist.length > 0 && !document.getElementById('note-content').value.trim()) {
+          document.getElementById('note-content').value = tempChecklist.map(i => i.text).join('\n');
+        }
+        checkArea.classList.add('hidden');
+        textArea.classList.remove('hidden');
+        modeText.textContent = 'Mode Teks';
+      }
+    }
+
+    function addChecklistItem() {
+      const input = document.getElementById('new-check-input');
+      const val = input.value.trim();
+      if (!val) return;
+      tempChecklist.push({ text: val, done: false });
+      input.value = '';
+      renderEditorChecklist();
+    }
+
+    function toggleEditorCheckItem(idx) {
+      tempChecklist[idx].done = !tempChecklist[idx].done;
+      renderEditorChecklist();
+    }
+
+    function removeEditorCheckItem(idx) {
+      tempChecklist.splice(idx, 1);
+      renderEditorChecklist();
+    }
+
+    function renderEditorChecklist() {
+      const container = document.getElementById('checklist-items-container');
+      container.innerHTML = '';
+      tempChecklist.forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-2 bg-slate-200/[0.08] border border-slate-200/15 rounded-lg px-3 py-2';
+        row.innerHTML = `
+          <label class="flex items-center gap-2.5 flex-1 cursor-pointer">
+            <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleEditorCheckItem(${idx})" class="accent-amber-400 w-4 h-4 cursor-pointer" />
+            <span class="text-xs ${item.done ? 'line-through text-slate-500' : 'text-slate-100'}">${escapeHTML(item.text)}</span>
+          </label>
+          <button type="button" onclick="removeEditorCheckItem(${idx})" class="text-slate-400 hover:text-red-400 text-xs px-1 cursor-pointer">✕</button>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function formatIndonesianDate(isoString) {
+      const d = isoString ? new Date(isoString) : new Date();
+      if (isNaN(d.getTime())) return 'Baru saja';
+      return d.toLocaleDateString('id-ID', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+
+    function saveNote() {
+      const title = document.getElementById('note-title').value.trim();
+      const category = getResolvedCategory();
+      const content = document.getElementById('note-content').value.trim();
+
+      if (isChecklistMode) {
+        const pendingCheck = document.getElementById('new-check-input').value.trim();
+        if (pendingCheck) {
+          tempChecklist.push({ text: pendingCheck, done: false });
+          document.getElementById('new-check-input').value = '';
+        }
+      }
+
+      if (!title && !content && (!isChecklistMode || tempChecklist.length === 0)) {
+        showToast('Isi judul atau catatan terlebih dahulu.');
+        return;
+      }
+
+      const nowISO = new Date().toISOString();
+
+      if (editingNoteId) {
+        const idx = notes.findIndex(n => n.id === editingNoteId);
+        if (idx !== -1) {
+          notes[idx] = {
+            ...notes[idx],
+            title: title || 'Tanpa Judul',
+            category,
+            accent: selectedAccent,
+            isChecklist: isChecklistMode,
+            content: isChecklistMode ? '' : content,
+            checklist: isChecklistMode ? [...tempChecklist] : [],
+            updatedAt: nowISO
+          };
+        }
+        showToast('Catatan berhasil diperbarui.');
+      } else {
+        const newNote = {
+          id: 'fn_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          title: title || 'Tanpa Judul',
+          category,
+          accent: selectedAccent,
+          isChecklist: isChecklistMode,
+          content: isChecklistMode ? '' : content,
+          checklist: isChecklistMode ? [...tempChecklist] : [],
+          pinned: false,
+          createdAt: nowISO,
+          updatedAt: nowISO
+        };
+        notes.unshift(newNote);
+        showToast('Catatan disimpan ke Finora Vault.');
+      }
+
+      saveToStorage();
+      resetEditor();
+      renderFilterPills();
+      renderNotes();
+    }
+
+    function resetEditor() {
+      editingNoteId = null;
+      tempChecklist = [];
+      document.getElementById('note-title').value = '';
+      document.getElementById('note-content').value = '';
+      document.getElementById('new-check-input').value = '';
+      document.getElementById('custom-category-input').value = '';
+      selectCategoryOption('Strategi');
+      selectAccent('gold');
+      toggleChecklistMode(false);
+
+      document.getElementById('editor-mode-label').innerHTML = `
+        <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+        CATATAN BARU
+      `;
+      document.getElementById('save-note-btn').textContent = 'SIMPAN CATATAN';
+      document.getElementById('cancel-edit-btn').classList.add('hidden');
+    }
+
+    function editNote(id) {
+      const note = notes.find(n => n.id === id);
+      if (!note) return;
+
+      editingNoteId = id;
+      document.getElementById('note-title').value = note.title;
+      const noteCat = note.category || 'Strategi';
+      if (getAllAvailableCategories().includes(noteCat)) {
+        selectCategoryOption(noteCat);
+        document.getElementById('custom-category-input').value = '';
+      } else {
+        selectCategoryOption(CUSTOM_OPTION_LABEL);
+        document.getElementById('custom-category-input').value = noteCat;
+      }
+      selectAccent(note.accent || 'gold');
+
+      if (note.isChecklist) {
+        tempChecklist = JSON.parse(JSON.stringify(note.checklist || []));
+        document.getElementById('note-content').value = '';
+        toggleChecklistMode(true);
+      } else {
+        tempChecklist = [];
+        document.getElementById('note-content').value = note.content || '';
+        toggleChecklistMode(false);
+      }
+
+      document.getElementById('editor-mode-label').innerHTML = `
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        MODE EDIT CATATAN
+      `;
+      document.getElementById('save-note-btn').textContent = 'PERBARUI CATATAN';
+      document.getElementById('cancel-edit-btn').classList.remove('hidden');
+
+      document.getElementById('editor-card').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    // ================= INTERAKSI KARTU =================
+    function togglePinNote(id) {
+      const note = notes.find(n => n.id === id);
+      if (!note) return;
+      note.pinned = !note.pinned;
+      saveToStorage();
+      renderNotes();
+      showToast(note.pinned ? 'Catatan disematkan di atas.' : 'Semat dilepas.');
+    }
+
+    function toggleCardChecklist(noteId, itemIdx) {
+      const note = notes.find(n => n.id === noteId);
+      if (!note || !note.checklist || !note.checklist[itemIdx]) return;
+      note.checklist[itemIdx].done = !note.checklist[itemIdx].done;
+      note.updatedAt = new Date().toISOString();
+      saveToStorage();
+      renderNotes();
+    }
+
+    function copyNoteContent(id) {
+      const note = notes.find(n => n.id === id);
+      if (!note) return;
+      let textToCopy = `${note.title}\n[${note.category}]\n\n`;
+      if (note.isChecklist && note.checklist) {
+        textToCopy += note.checklist.map(i => `${i.done ? '[✓]' : '[ ]'} ${i.text}`).join('\n');
+      } else {
+        textToCopy += note.content;
+      }
+
+      const tempInput = document.createElement('textarea');
+      tempInput.value = textToCopy;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast('Isi catatan disalin ke clipboard.');
+      } catch (e) {
+        showToast('Gagal menyalin catatan.');
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    function askDeleteNote(id) {
+      pendingDeleteId = id;
+      const modal = document.getElementById('delete-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeDeleteModal() {
+      pendingDeleteId = null;
+      const modal = document.getElementById('delete-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmDeleteNote() {
+      if (!pendingDeleteId) return;
+      notes = notes.filter(n => n.id !== pendingDeleteId);
+      if (editingNoteId === pendingDeleteId) resetEditor();
+      saveToStorage();
+      renderNotes();
+      closeDeleteModal();
+      showToast('Catatan dihapus.');
+    }
+
+    // ================= FILTER & RENDER DAFTAR CATATAN =================
+    function renderFilterPills() {
+      const filterBar = document.getElementById('filter-bar');
+      if (!filterBar) return;
+
+      const allFilters = [
+        { key: 'Semua', label: 'Semua' },
+        { key: 'Pinned', label: '📌 Disematkan' },
+        ...getAllAvailableCategories().map(cat => ({ key: cat, label: cat }))
+      ];
+
+      if (!allFilters.some(f => f.key === currentFilter)) {
+        currentFilter = 'Semua';
+      }
+
+      filterBar.innerHTML = allFilters.map(f => {
+        const active = currentFilter === f.key;
+        const cls = active
+          ? 'filter-pill px-3.5 py-1.5 rounded-lg text-xs font-bold tracking-wider uppercase bg-amber-400 text-slate-950 border border-amber-400 cursor-pointer shrink-0'
+          : 'filter-pill px-3.5 py-1.5 rounded-lg text-xs font-semibold tracking-wider uppercase silver-tint-glass text-slate-200 cursor-pointer shrink-0';
+        return `<button onclick="setFilter('${escapeHTML(f.key).replace(/'/g, "\\'")}')" data-filter="${escapeHTML(f.key)}" class="${cls}">${escapeHTML(f.label)}</button>`;
+      }).join('');
+    }
+
+    function setFilter(filterName) {
+      currentFilter = filterName;
+      renderFilterPills();
+      renderNotes();
+    }
+
+    function getAccentClasses(accent) {
+      switch (accent) {
+        case 'silver': return { border: 'border-l-slate-200', badge: 'text-slate-100 bg-slate-200/15 border-slate-200/35' };
+        case 'emerald': return { border: 'border-l-emerald-400', badge: 'text-emerald-300 bg-emerald-400/10 border-emerald-400/30' };
+        case 'crimson': return { border: 'border-l-red-500', badge: 'text-red-300 bg-red-500/10 border-red-500/30' };
+        case 'gold':
+        default: return { border: 'border-l-amber-400', badge: 'text-amber-300 bg-amber-400/10 border-amber-400/30' };
+      }
+    }
 
     function renderNotes() {
-      const list = document.getElementById('notes-list');
-      list.innerHTML = '';
-      notes.forEach((note, index) => {
-        const card = document.createElement('div');
-        card.className = 'note-card';
+      const grid = document.getElementById('notes-grid');
+      const emptyState = document.getElementById('empty-state');
+      const searchQuery = document.getElementById('search-input').value.trim().toLowerCase();
+
+      document.getElementById('stats-counter').textContent = `${notes.length} Catatan Tersimpan`;
+
+      let filtered = notes.filter(note => {
+        if (currentFilter === 'Pinned' && !note.pinned) return false;
+        if (currentFilter !== 'Semua' && currentFilter !== 'Pinned' && note.category !== currentFilter) return false;
+
+        if (searchQuery) {
+          const inTitle = (note.title || '').toLowerCase().includes(searchQuery);
+          const inContent = (note.content || '').toLowerCase().includes(searchQuery);
+          const inChecklist = (note.checklist || []).some(i => i.text.toLowerCase().includes(searchQuery));
+          return inTitle || inContent || inChecklist;
+        }
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+        return new Date(b.updatedAt || b.createdAt) - new Date(a.updatedAt || a.createdAt);
+      });
+
+      grid.innerHTML = '';
+
+      if (filtered.length === 0) {
+        grid.classList.add('hidden');
+        emptyState.classList.remove('hidden');
+        emptyState.classList.add('flex');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      emptyState.classList.remove('flex');
+      grid.classList.remove('hidden');
+
+      filtered.forEach(note => {
+        const accentStyle = getAccentClasses(note.accent);
+        const card = document.createElement('article');
+        card.className = `amoled-glass border-l-4 ${accentStyle.border} rounded-2xl p-4 flex flex-col justify-between shadow-[0_10px_28px_rgba(0,0,0,0.75)] hover:border-slate-200/35 transition-all`;
+
+        let bodyHTML = '';
+        if (note.isChecklist && Array.isArray(note.checklist)) {
+          const doneCount = note.checklist.filter(i => i.done).length;
+          bodyHTML = `
+            <div class="mb-2 flex items-center justify-between text-[11px] text-slate-300/80">
+              <span>Progres Tugas</span>
+              <span class="font-mono text-amber-400">${doneCount}/${note.checklist.length}</span>
+            </div>
+            <div class="space-y-1.5 max-h-48 overflow-y-auto pr-1">
+              ${note.checklist.map((item, idx) => `
+                <label class="flex items-start gap-2 text-xs cursor-pointer group">
+                  <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleCardChecklist('${note.id}', ${idx})"
+                    class="mt-0.5 accent-amber-400 w-3.5 h-3.5 cursor-pointer shrink-0" />
+                  <span class="${item.done ? 'line-through text-slate-500' : 'text-slate-100 group-hover:text-white'} leading-snug break-words">
+                    ${escapeHTML(item.text)}
+                  </span>
+                </label>
+              `).join('')}
+            </div>
+          `;
+        } else {
+          bodyHTML = `<p class="text-xs sm:text-[13px] text-slate-200/90 leading-relaxed whitespace-pre-wrap break-words">${escapeHTML(note.content || '')}</p>`;
+        }
+
         card.innerHTML = `
           <div>
-            <h3>${escapeHTML(note.title || 'Tanpa Judul')}</h3>
-            <p>${escapeHTML(note.content)}</p>
+            <div class="flex items-start justify-between gap-2 mb-2.5">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider border ${accentStyle.badge}">
+                  ${escapeHTML(note.category || 'Umum')}
+                </span>
+                ${note.pinned ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-amber-400 text-slate-950">📌 PIN</span>` : ''}
+              </div>
+              <button onclick="togglePinNote('${note.id}')" title="${note.pinned ? 'Lepas Semat' : 'Sematkan di Atas'}"
+                class="p-1.5 rounded-lg ${note.pinned ? 'bg-amber-400/20 text-amber-400' : 'bg-slate-200/[0.08] text-slate-300 hover:text-white'} transition cursor-pointer">
+                📌
+              </button>
+            </div>
+
+            <h3 class="text-sm sm:text-base font-bold text-white mb-2 leading-snug break-words">
+              ${escapeHTML(note.title || 'Tanpa Judul')}
+            </h3>
+
+            <div class="mb-4">
+              ${bodyHTML}
+            </div>
           </div>
-          <button class="delete-btn" onclick="deleteNote(${index})">Hapus</button>
+
+          <div class="pt-3 border-t border-slate-200/15 flex items-center justify-between gap-2">
+            <span class="text-[10px] font-mono text-slate-400">
+              ${formatIndonesianDate(note.updatedAt || note.createdAt)}
+            </span>
+            <div class="flex items-center gap-1">
+              <button onclick="copyNoteContent('${note.id}')" title="Salin Catatan"
+                class="px-2 py-1 rounded-md bg-slate-200/[0.08] hover:bg-slate-200/[0.16] text-[11px] font-semibold text-slate-200 cursor-pointer">
+                Salin
+              </button>
+              <button onclick="editNote('${note.id}')" title="Edit Catatan"
+                class="px-2 py-1 rounded-md bg-slate-200/[0.08] hover:bg-amber-400/20 text-[11px] font-semibold text-amber-300 cursor-pointer">
+                Edit
+              </button>
+              <button onclick="askDeleteNote('${note.id}')" title="Hapus Catatan"
+                class="px-2 py-1 rounded-md bg-slate-200/[0.08] hover:bg-red-500/20 text-[11px] font-semibold text-red-400 cursor-pointer">
+                Hapus
+              </button>
+            </div>
+          </div>
         `;
-        list.appendChild(card);
+        grid.appendChild(card);
       });
     }
 
-    function addNote() {
-      const titleEl = document.getElementById('note-title');
-      const contentEl = document.getElementById('note-content');
-      if (!titleEl.value.trim() && !contentEl.value.trim()) return;
-
-      notes.unshift({
-        title: titleEl.value.trim(),
-        content: contentEl.value.trim()
-      });
-      localStorage.setItem('finora_notes', JSON.stringify(notes));
-      titleEl.value = '';
-      contentEl.value = '';
-      renderNotes();
+    // ================= BACKUP & RESTORE SYSTEM =================
+    function openBackupModal() {
+      const modal = document.getElementById('backup-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
     }
 
-    function deleteNote(index) {
-      notes.splice(index, 1);
-      localStorage.setItem('finora_notes', JSON.stringify(notes));
-      renderNotes();
+    function closeBackupModal() {
+      const modal = document.getElementById('backup-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
     }
 
+    function exportJSONFile() {
+      const payload = {
+        app: 'FINORA CATATAN',
+        exportedAt: new Date().toISOString(),
+        totalNotes: notes.length,
+        notes: notes
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const dateStr = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `finora-catatan-backup-${dateStr}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('File backup .JSON berhasil diunduh.');
+    }
+
+    function copyBackupJSON() {
+      const payload = JSON.stringify({ app: 'FINORA CATATAN', notes }, null, 2);
+      const temp = document.createElement('textarea');
+      temp.value = payload;
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        showToast('Teks JSON backup disalin ke clipboard.');
+      } catch (e) {
+        showToast('Gagal menyalin JSON.');
+      }
+      document.body.removeChild(temp);
+    }
+
+    function handleFileRestore(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        document.getElementById('restore-text-input').value = e.target.result;
+        restoreFromText();
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function restoreFromText() {
+      const raw = document.getElementById('restore-text-input').value.trim();
+      const shouldMerge = document.getElementById('merge-backup-checkbox').checked;
+
+      if (!raw) {
+        showToast('Pilih file JSON atau tempel teks JSON terlebih dahulu.');
+        return;
+      }
+
+      if (raw.startsWith('http://') || raw.startsWith('https://')) {
+        showToast('Unduh file JSON dari tautan Drive Anda, lalu pilih filenya di atas.');
+        return;
+      }
+
+      try {
+        const parsed = JSON.parse(raw);
+        let importedList = [];
+
+        if (Array.isArray(parsed)) {
+          importedList = parsed;
+        } else if (parsed && Array.isArray(parsed.notes)) {
+          importedList = parsed.notes;
+        } else if (parsed && Array.isArray(parsed.data)) {
+          importedList = parsed.data;
+        } else {
+          throw new Error('Format JSON tidak dikenali');
+        }
+
+        const normalized = importedList.map((item, idx) => ({
+          id: item.id || ('fn_restored_' + Date.now() + '_' + idx),
+          title: item.title || item.judul || 'Catatan Dipulihkan',
+          category: (item.category && String(item.category).trim()) ? String(item.category).trim() : 'Strategi',
+          accent: ['gold', 'silver', 'emerald', 'crimson'].includes(item.accent) ? item.accent : 'gold',
+          isChecklist: Boolean(item.isChecklist && Array.isArray(item.checklist)),
+          content: item.content || item.isi || item.text || '',
+          checklist: Array.isArray(item.checklist) ? item.checklist : [],
+          pinned: Boolean(item.pinned),
+          createdAt: item.createdAt || item.date || new Date().toISOString(),
+          updatedAt: item.updatedAt || item.createdAt || new Date().toISOString()
+        }));
+
+        if (shouldMerge) {
+          const existingIds = new Set(notes.map(n => n.id));
+          const uniqueNew = normalized.filter(n => !existingIds.has(n.id));
+          notes = [...uniqueNew, ...notes];
+        } else {
+          notes = normalized;
+        }
+
+        saveToStorage();
+        renderFilterPills();
+        renderNotes();
+        document.getElementById('restore-text-input').value = '';
+        closeBackupModal();
+        showToast(`Berhasil memulihkan ${normalized.length} catatan!`);
+      } catch (err) {
+        showToast('Format JSON tidak valid. Pastikan file cadangan benar.');
+      }
+    }
+
+    // ================= UTILITAS =================
     function escapeHTML(str) {
-      return str.replace(/[&<>'"]/g, tag => ({
+      return String(str).replace(/[&<>'"]/g, tag => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
       }[tag]));
     }
 
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      const text = document.getElementById('toast-text');
+      text.textContent = msg;
+      box.classList.remove('opacity-0', 'translate-y-3');
+      box.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('opacity-0', 'translate-y-3');
+        box.classList.remove('opacity-100', 'translate-y-0');
+      }, 2800);
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
+      try {
+        loadFromStorage();
+        renderCategoryDropdownOptions();
+        renderFilterPills();
+        renderNotes();
+      } catch (err) {
+        console.error('Init error:', err);
+      }
       startIntroSequence();
-      renderNotes();
     });
   </script>
 </body>
 </html>
+```
